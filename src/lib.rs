@@ -4,8 +4,13 @@ use std::sync::Arc;   // For Arc<dyn CustomFunction>
 use serde_json::Value;
 use thiserror::Error;
 use rslint_parser::{
-    ast::{BinExpr, BinOp, CondExpr, DotExpr, Expr, Name, NameRef, UnaryExpr, UnaryOp, CallExpr}, // Removed ExprOrSpread
-    parse_text, AstNode, SyntaxKind, SyntaxNode,
+    ast::{
+        BinExpr, BinOp, CallExpr, CondExpr, DotExpr, Expr, GroupingExpr, Name, NameRef, UnaryExpr,
+        UnaryOp,
+    }, // Removed ExprOrSpread
+    parse_text,
+    AstNode, SyntaxKind,
+    SyntaxNode,
 };
 #[cfg(feature = "logging")]
 use scribe_rust::Logger; // Assuming this is the correct path to Logger
@@ -143,6 +148,16 @@ impl Evaluator {
             SyntaxKind::UNARY_EXPR => {
                 self.evaluate_prefix_expr(&UnaryExpr::cast(node.clone()).unwrap()).map_err(EvaluationError::from)
             }
+            SyntaxKind::GROUPING_EXPR => self
+                .evaluate_node(
+                    &GroupingExpr::cast(node.clone())
+                        .unwrap()
+                        .inner()
+                        .unwrap()
+                        .syntax()
+                        .clone(),
+                )
+                .map_err(EvaluationError::from),
             SyntaxKind::CALL_EXPR => {
                 self.evaluate_call_expr(&CallExpr::cast(node.clone()).unwrap())
             }
