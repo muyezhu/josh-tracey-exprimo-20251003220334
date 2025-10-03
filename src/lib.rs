@@ -171,6 +171,17 @@ impl Evaluator {
                     }))
                 }
             }
+            SyntaxKind::GROUPING_EXPR => {
+                // Handle parenthesized expressions by evaluating the inner expression
+                if let Some(inner_expr) = node.first_child() {
+                    self.evaluate_node(&inner_expr)
+                } else {
+                    Err(EvaluationError::Node(NodeError {
+                        message: "Empty parentheses expression".to_string(),
+                        node: Some(node.clone()),
+                    }))
+                }
+            }
             _ => Err(EvaluationError::Node(NodeError {
                 message: format!("Unsupported syntax kind: {:?}", node.kind()),
                 node: Some(node.clone()),
